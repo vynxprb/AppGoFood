@@ -27,29 +27,35 @@ public class FramePesan extends javax.swing.JFrame {
     public FramePesan() {
         initComponents();
     }
+    
+    public FramePesan(Restoran restoran) {
+        this(restoran, new ItemPesanan[50], 0, "");
+    }
 
     // Constructor Overloading 1 (dari FrameUtama)
-    public FramePesan(Restoran restoran) {
-        this(restoran, new ItemPesanan[50], 0);
-    }
-
-    // Constructor Overloading 2 (saat kembali dari FrameStruk agar keranjang tetap tersimpan)
     public FramePesan(Restoran restoran, ItemPesanan[] keranjangLama, int jumlahItemLama) {
-        initComponents();
-        getContentPane().setBackground(new java.awt.Color(248, 250, 252));
-        setLocationRelativeTo(null);
-        this.restoran = restoran;
-        this.keranjang = keranjangLama;
-        this.jumlahItem = jumlahItemLama;
-
-        daftarChkTopping = new JCheckBox[] {
-            chkTopping1, chkTopping2, chkTopping3,
-            chkTopping4, chkTopping5, chkTopping6
-        };
-
-        muatMenuRestoran();
-        perbaruiTampilanKeranjang();
+    this(restoran, keranjangLama, jumlahItemLama, "");
     }
+
+    public FramePesan(Restoran restoran, ItemPesanan[] keranjangLama, int jumlahItemLama, String alamatLama) {
+    initComponents();
+    setResizable(false);
+    setLocationRelativeTo(null);
+    this.restoran = restoran;
+    this.keranjang = keranjangLama;
+    this.jumlahItem = jumlahItemLama;
+
+    daftarChkTopping = new JCheckBox[] {
+        chkTopping1, chkTopping2, chkTopping3,
+        chkTopping4, chkTopping5, chkTopping6
+    };
+
+    txtAlamat.setText(alamatLama);
+    muatMenuRestoran();
+    perbaruiTampilanKeranjang();
+    }
+    
+    
 
     private void muatMenuRestoran() {
         lblNamaResto.setText(restoran.getNama());
@@ -198,6 +204,8 @@ public class FramePesan extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         lblNamaResto = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
+        txtAlamat = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(255, 255, 255));
@@ -339,10 +347,13 @@ public class FramePesan extends javax.swing.JFrame {
                 .addContainerGap(16, Short.MAX_VALUE))
         );
 
+        jLabel7.setText("Alamat Pengiriman :");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
                 .addGap(35, 35, 35)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -351,6 +362,10 @@ public class FramePesan extends javax.swing.JFrame {
                         .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel7)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(txtAlamat))
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(btnKembali)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -384,7 +399,6 @@ public class FramePesan extends javax.swing.JFrame {
                                 .addGap(0, 0, Short.MAX_VALUE))
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING))
                         .addGap(34, 34, 34))))
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {cmbAdonan, cmbBumbu, cmbMakanan, cmbMinuman, cmbSambal});
@@ -428,13 +442,17 @@ public class FramePesan extends javax.swing.JFrame {
                     .addComponent(btnClear))
                 .addGap(12, 12, 12)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lblSubtotal)
-                .addGap(21, 21, 21)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel7)
+                    .addComponent(txtAlamat, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(28, 28, 28)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(btnCheckout)
                     .addComponent(btnKembali))
-                .addContainerGap(39, Short.MAX_VALUE))
+                .addContainerGap(24, Short.MAX_VALUE))
         );
 
         pack();
@@ -445,9 +463,9 @@ public class FramePesan extends javax.swing.JFrame {
         int qty;
         try {
             qty = Integer.parseInt(txtJumlah.getText().trim());
-            if (qty <= 0) {
-                JOptionPane.showMessageDialog(this, "Jumlah pesanan harus lebih dari 0!", "Input Tidak Valid", JOptionPane.WARNING_MESSAGE);
-                return;
+          if (qty <= 0 || qty > 99) {
+            JOptionPane.showMessageDialog(this, "Jumlah pesanan harus antara 1 sampai 99!", "Input Tidak Valid", JOptionPane.WARNING_MESSAGE);
+            return;
             }
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Masukkan angka yang valid pada kolom jumlah!", "Error Input", JOptionPane.ERROR_MESSAGE);
@@ -538,13 +556,19 @@ public class FramePesan extends javax.swing.JFrame {
 
     private void btnCheckoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCheckoutActionPerformed
         // TODO add your handling code here:
-        if (jumlahItem == 0) {
-            JOptionPane.showMessageDialog(this, "Keranjang masih kosong! Silakan tambah pesanan terlebih dahulu.", "Keranjang Kosong", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        FrameStruk fs = new FrameStruk(restoran, keranjang, jumlahItem, hitungTotalKeranjang());
-        fs.setVisible(true);
-        this.dispose();
+    if (jumlahItem == 0) {
+        JOptionPane.showMessageDialog(this, "Keranjang masih kosong!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+    String alamat = txtAlamat.getText().trim();
+    if (alamat.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Masukkan alamat pengiriman agar driver tahu lokasi Anda!", "Alamat Kosong", JOptionPane.WARNING_MESSAGE);
+        txtAlamat.requestFocus();
+        return;
+    }
+    FrameStruk fs = new FrameStruk(restoran, keranjang, jumlahItem, hitungTotalKeranjang(), alamat);
+    fs.setVisible(true);
+    this.dispose();
     }//GEN-LAST:event_btnCheckoutActionPerformed
 
     /**
@@ -594,11 +618,13 @@ public class FramePesan extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblNamaResto;
     private javax.swing.JLabel lblSubtotal;
     private javax.swing.JPanel pnlTopping;
+    private javax.swing.JTextField txtAlamat;
     private javax.swing.JTextField txtJumlah;
     private javax.swing.JTextArea txtKeranjang;
     // End of variables declaration//GEN-END:variables

@@ -27,7 +27,7 @@ public class AppGoFood {
             // Lanjut dengan tema default jika gagal
         }
 
-        new view.FrameUtama().setVisible(true);
+        new view.FrameLogin().setVisible(true);
     }
 }
     
