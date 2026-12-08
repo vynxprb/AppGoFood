@@ -6,17 +6,17 @@ Aplikasi desktop simulasi pemesanan makanan berbasis **Java Swing GUI** yang dib
 
 ## Alur & Fitur Aplikasi
 1. **Login User (`FrameLogin`)**: Validasi akun pengguna menggunakan data Array (`user/user123`, `mahasiswa/12345`).
-2. **Pilih Restoran & Riwayat (`FrameUtama`)**:
+2. **Pilih Restoran & Riwayat (`FrameUtama` & `FrameRiwayat`)**:
    - Menampilkan daftar 7 outlet beserta deskripsi singkat secara dinamis dan tombol **Logout**.
-   - Menu **Pesanan Saya > Riwayat Pesanan** untuk melihat catatan waktu, restoran, alamat, metode bayar, total, rincian menu, dan status pesanan.
+   - Menu **Pesanan Saya > Riwayat Pesanan** (`FrameRiwayat`) untuk melihat catatan waktu, restoran, alamat, metode bayar, total, rincian menu, dan status pesanan.
 3. **Form Pemesanan & Keranjang (`FramePesan`)**:
    - Menampilkan menu makanan, minuman, opsi gratis (bumbu & sambal), varian adonan, serta *topping* berbayar sesuai outlet yang dipilih.
    - Validasi jumlah pesanan (`1–100`) menggunakan *Exception Handling* (`try-catch`) serta input **Alamat Pengiriman**.
    - Keranjang tampil langsung di halaman pemesanan (`JTextArea` font `Monospaced`) dengan fitur **Lihat Keranjang**, **Hapus Item**, dan **Kosongkan Keranjang**.
-4. **Rincian, Pembayaran, & Konfirmasi (`FrameStruk`)**:
+4. **Rincian, Pembayaran, & Konfirmasi (`FrameStruk` & `PanelQRDemo`)**:
    - Menampilkan rincian item, alamat tujuan, ongkos kirim (`Rp5.000`), dan total bayar.
    - **Metode Pembayaran**:
-     - **QRIS**: Menampilkan QR demo yang dapat dipindai untuk membaca teks demo *(bukan QRIS merchant aktif)*.
+     - **QRIS**: Menampilkan QR demo (`PanelQRDemo` & `qris-demo.png`) yang dapat dipindai untuk membaca teks demo *(bukan QRIS merchant aktif)*.
      - **GoPay Mini**: Saldo awal simulasi `Rp100.000`, dilengkapi menu **Lihat Saldo** dan **Top Up** (`Rp50.000`, `Rp100.000`, `Rp150.000`, `Rp200.000`, `Rp250.000`, `Rp300.000`). Saldo otomatis bertambah saat *top up* dan berkurang saat pembayaran berhasil.
      - **Transfer Bank (VA)** & **COD (Bayar di Tempat)**.
    - **Timer Konfirmasi (`00:30`)**: Hitung mundur digital 30 detik (*Lanjut Pesan* atau *Batalkan Pesanan*). Jika waktu habis atau dibatalkan, pesanan tidak diproses.
@@ -41,6 +41,7 @@ flowchart TD
     CekLogin -->|"Salah / Kosong"| Login
     CekLogin -->|"Valid"| Utama["FrameUtama: Pilih Restoran / Riwayat Pesanan"]
     Utama -->|"Logout"| Login
+    Utama -->|"Riwayat"| Riwayat["FrameRiwayat: Lihat Daftar Transaksi"]
     Utama -->|"Buka Menu"| Pesan["FramePesan: Pilih Menu, Kelola Keranjang, & Alamat"]
     Pesan -->|"Kembali"| Utama
     Pesan -->|"Checkout"| Struk["FrameStruk: Rincian, QRIS / GoPay Mini / Bank / COD"]
@@ -52,38 +53,46 @@ flowchart TD
 ```
 
 ## Penyimpanan Data Lokal
-Saldo GoPay Mini dan riwayat pesanan disimpan secara lokal pada komputer pengguna (tanpa server):
+Saldo GoPay Mini dan riwayat pesanan dikelola oleh `AppData.java` dan disimpan secara lokal pada komputer pengguna (tanpa server):
 - **Windows**: `C:\Users\<nama-user>\.gofood-mini`
 - **Linux / macOS**: `~/.gofood-mini`
 
 ## Struktur Proyek
 ```text
 AppGoFood/
+├── build.xml
+├── manifest.mf
+├── README.md
 └── src/
     ├── appgofood/
-    │   └── AppGoFood.java       # Entry point aplikasi (Look & Feel Nimbus)
+    │   ├── AppData.java             # Pengelola data lokal saldo GoPay Mini & riwayat
+    │   └── AppGoFood.java           # Entry point aplikasi (Look & Feel Nimbus)
     ├── model/
-    │   ├── IHitungHarga.java    # Interface perhitungan subtotal & ringkasan
-    │   ├── MenuItem.java        # Superclass item menu (Encapsulation & Overloading)
-    │   ├── Makanan.java         # Subclass MenuItem
-    │   ├── Minuman.java         # Subclass MenuItem
-    │   ├── Topping.java         # Subclass MenuItem (varian adonan & topping)
-    │   ├── ItemPesanan.java     # Implementasi IHitungHarga untuk item keranjang
-    │   ├── Restoran.java        # Model data outlet & array menunya
-    │   └── DataRestoran.java    # Penyedia data 7 restoran berbasis Array
+    │   ├── DataRestoran.java        # Penyedia data 7 restoran berbasis Array
+    │   ├── IHitungHarga.java        # Interface perhitungan subtotal & ringkasan
+    │   ├── ItemPesanan.java         # Implementasi IHitungHarga untuk item keranjang
+    │   ├── Makanan.java             # Subclass MenuItem
+    │   ├── MenuItem.java            # Superclass item menu (Encapsulation & Overloading)
+    │   ├── Minuman.java             # Subclass MenuItem
+    │   ├── Restoran.java            # Model data outlet & array menunya
+    │   └── Topping.java             # Subclass MenuItem (varian adonan & topping)
     └── view/
-        ├── FrameLogin.java      # Frame 1: Login User
-        ├── FrameUtama.java      # Frame 2: Pilih Restoran & Riwayat Pesanan
-        ├── FramePesan.java      # Frame 3: Pemesanan, Keranjang, & Alamat
-        ├── FrameStruk.java      # Frame 4: Rincian Bayar, GoPay/QRIS, & Timer 00:30
-        └── FrameDriver.java     # Frame 5: Pelacakan Driver & Timer 1 Menit
+        ├── FrameLogin.java          # Frame 1: Login User
+        ├── FrameUtama.java          # Frame 2: Pilih Restoran & Menu Riwayat
+        ├── FrameRiwayat.java        # Frame Riwayat Pesanan
+        ├── FramePesan.java          # Frame 3: Pemesanan, Keranjang, & Alamat
+        ├── FrameStruk.java          # Frame 4: Rincian Bayar, GoPay/QRIS, & Timer 00:30
+        ├── FrameDriver.java         # Frame 5: Pelacakan Driver & Timer 1 Menit
+        ├── PanelQRDemo.java         # Panel penampil QRIS demo
+        └── resources/
+            └── qris-demo.png        # Aset gambar QRIS demo
 ```
 
 ## Cara Membuka & Menjalankan di NetBeans
 1. *Clone* repository ini atau klik **Code → Download ZIP** lalu ekstrak:
    ```bash
-   git clone git@github.com:USERNAME_ANDA/AppGoFood.git
+   git clone git@github.com:vynxprb/AppGoFood.git
    ```
-2. Buka **Apache NetBeans IDE** → **File → Open Project...** → pilih folder proyek (`AppGoFood` / `AppGoFood-main`).
+2. Buka **Apache NetBeans IDE** → **File → Open Project...** → pilih folder `AppGoFood`.
 3. Pastikan **JDK 17** atau lebih baru terpilih di **Project Properties → Libraries**.
 4. Klik **Clean and Build**, lalu **Run (`F6`)** dan login dengan **`user`** / **`user123`**.
