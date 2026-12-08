@@ -6,6 +6,7 @@
 
 
 package view;
+import javax.swing.*;
 import model.*;
 
 /**
@@ -27,6 +28,14 @@ public class FrameUtama extends javax.swing.JFrame {
         jScrollPane1.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
         txtDeskripsi.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 10, 8, 10));
         setLocationRelativeTo(null); // Tengah layar
+        JMenuBar bar = new JMenuBar();
+        JMenu menu = new JMenu("Pesanan Saya");
+        JMenuItem riwayat = new JMenuItem("Riwayat Pesanan");
+        riwayat.addActionListener(e -> new FrameRiwayat().setVisible(true));
+        JMenuItem saldo = new JMenuItem("Saldo GoPay Mini");
+        saldo.addActionListener(e -> javax.swing.JOptionPane.showMessageDialog(this,
+                "Saldo GoPay Mini: Rp" + String.format("%,d", appgofood.AppData.getSaldo())));
+        menu.add(riwayat); menu.add(saldo); bar.add(menu); setJMenuBar(bar);
         semuaRestoran = DataRestoran.getSemuaRestoran();
         muatDaftarRestoran();
     }

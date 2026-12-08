@@ -4,7 +4,10 @@
  */
 package view;
 import javax.swing.JOptionPane;
+import javax.swing.*;
+import java.awt.*;
 import model.*;
+import appgofood.AppData;
 
 /**
  *
@@ -49,7 +52,79 @@ public class FrameStruk extends javax.swing.JFrame {
             }
         });
 
+        setJMenuBar(buatMenuPembayaran());
         tampilkanStruk();
+    }
+
+    private JMenuBar buatMenuPembayaran() {
+        JMenuBar bar = new JMenuBar();
+        JMenu menu = new JMenu("GoPay");
+        JMenuItem saldo = new JMenuItem("Lihat Saldo");
+        saldo.addActionListener(e -> JOptionPane.showMessageDialog(this,
+                "Saldo GoPay Mini: Rp" + String.format("%,d", AppData.getSaldo()), "Saldo GoPay", JOptionPane.INFORMATION_MESSAGE));
+        JMenuItem topup = new JMenuItem("Top Up Saldo");
+        topup.addActionListener(e -> topUpGoPay());
+        menu.add(saldo); menu.add(topup); bar.add(menu);
+        return bar;
+    }
+
+    private void topUpGoPay() {
+        Integer[] pilihan = {50000, 100000, 150000, 200000, 250000, 300000};
+        Object dipilih = JOptionPane.showInputDialog(this,
+                "Pilih nominal top up:\nSaldo saat ini: Rp" + String.format("%,d", AppData.getSaldo()),
+                "Top Up GoPay Mini", JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan[0]);
+        if (dipilih instanceof Integer) {
+            int nominal = (Integer) dipilih;
+            if (AppData.topUp(nominal)) {
+                JOptionPane.showMessageDialog(this, "Top up berhasil!\nSaldo sekarang: Rp" + String.format("%,d", AppData.getSaldo()));
+                tampilkanStruk();
+            } else JOptionPane.showMessageDialog(this, "Top up gagal disimpan.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void tampilkanQR() {
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBackground(Color.WHITE);
+        JLabel info = new JLabel("QR PEMBAYARAN DEMO - BUKAN QRIS AKTIF", SwingConstants.CENTER);
+        info.setForeground(new Color(180, 40, 40));
+        info.setFont(new Font("SansSerif", Font.BOLD, 12));
+        JLabel total = new JLabel("Total: Rp" + String.format("%,d", subtotal + ONGKIR), SwingConstants.CENTER);
+        total.setFont(new Font("SansSerif", Font.BOLD, 16));
+        panel.add(info, BorderLayout.NORTH);
+        panel.add(new PanelQRDemo(), BorderLayout.CENTER);
+        panel.add(total, BorderLayout.SOUTH);
+        JOptionPane.showMessageDialog(this, panel, "Pembayaran QRIS (Simulasi)", JOptionPane.PLAIN_MESSAGE);
+    }
+
+    private boolean konfirmasiDenganTimer(String metode, int totalBayar) {
+        final JDialog dialog = new JDialog(this, "Konfirmasi Pesanan", true);
+        dialog.setLayout(new BorderLayout(12, 12));
+        JLabel pesan = new JLabel("Konfirmasi pembayaran " + metode + " - Rp" + String.format("%,d", totalBayar), SwingConstants.CENTER);
+        JLabel jam = new JLabel("00:30", SwingConstants.CENTER);
+        jam.setFont(new Font("SansSerif", Font.BOLD, 32));
+        jam.setForeground(new Color(0, 150, 20));
+        JLabel keterangan = new JLabel("Selesaikan konfirmasi sebelum waktu habis", SwingConstants.CENTER);
+        JPanel tengah = new JPanel(new GridLayout(3, 1, 4, 4));
+        tengah.setBorder(BorderFactory.createEmptyBorder(15, 20, 10, 20));
+        tengah.add(pesan); tengah.add(jam); tengah.add(keterangan);
+        JButton ya = new JButton("Konfirmasi Pesanan");
+        JButton tidak = new JButton("Batalkan");
+        ya.setBackground(new Color(0, 170, 19)); ya.setForeground(Color.WHITE);
+        JPanel tombol = new JPanel(); tombol.add(ya); tombol.add(tidak);
+        final boolean[] hasil = {false};
+        ya.addActionListener(e -> { hasil[0] = true; dialog.dispose(); });
+        tidak.addActionListener(e -> dialog.dispose());
+        dialog.add(tengah, BorderLayout.CENTER); dialog.add(tombol, BorderLayout.SOUTH);
+        final int[] sisa = {30};
+        javax.swing.Timer timer = new javax.swing.Timer(1000, e -> {
+            sisa[0]--;
+            jam.setText(String.format("00:%02d", Math.max(0, sisa[0])));
+            if (sisa[0] <= 0) { ((javax.swing.Timer)e.getSource()).stop(); dialog.dispose(); }
+        });
+        dialog.setSize(430, 230); dialog.setLocationRelativeTo(this);
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() { public void windowClosed(java.awt.event.WindowEvent e) { timer.stop(); } });
+        timer.start(); dialog.setVisible(true); timer.stop();
+        return hasil[0];
     }
 
     private void tampilkanStruk() {
@@ -63,6 +138,7 @@ public class FrameStruk extends javax.swing.JFrame {
         struk += "Outlet : " + restoran.getNama() + "\n";
         struk += "Alamat : " + alamat + "\n";
         struk += "Bayar  : " + metode + "\n";
+        if ("GoPay".equals(metode)) struk += "Saldo  : Rp" + String.format("%,d", AppData.getSaldo()) + "\n";
         struk += "==================================================\n";
 
         for (int i = 0; i < jumlahItem; i++) {
@@ -142,7 +218,7 @@ public class FrameStruk extends javax.swing.JFrame {
 
         jLabel2.setText("Metode Pembayaran :");
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "QRIS", "Transfer Bank (VA)", "COD (Bayar di Tempat))" }));
+        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "QRIS", "GoPay", "Transfer Bank (VA)", "COD (Bayar di Tempat)" }));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -192,52 +268,42 @@ public class FrameStruk extends javax.swing.JFrame {
     }//GEN-LAST:event_btnKembaliActionPerformed
 
     private void btnSelesaiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSelesaiActionPerformed
-        // TODO add your handling code here:
-String metode = jComboBox1.getSelectedItem().toString();
+        String metode = jComboBox1.getSelectedItem().toString();
         int totalBayar = subtotal + ONGKIR;
-        String pesanAwal = "Konfirmasi pembayaran via " + metode
-                + String.format(" (Rp%,d)?\n", totalBayar)
-                + "Waktu konfirmasi tersisa: 30 detik";
 
-        final JOptionPane pane = new JOptionPane(
-                pesanAwal,
-                JOptionPane.QUESTION_MESSAGE,
-                JOptionPane.YES_NO_OPTION,
-                null,
-                new Object[] {"Lanjut Pesan", "Batalkan Pesanan"},
-                "Lanjut Pesan"
-        );
-        final javax.swing.JDialog dialog = pane.createDialog(this, "Konfirmasi Pembayaran (30 Detik)");
-        final int[] sisa = {30};
-
-        javax.swing.Timer timer30 = new javax.swing.Timer(1000, new java.awt.event.ActionListener() {
-            @Override
-            public void actionPerformed(java.awt.event.ActionEvent e) {
-                sisa[0]--;
-                if (sisa[0] <= 0) {
-                    ((javax.swing.Timer) e.getSource()).stop();
-                    pane.setValue("Batalkan Pesanan");
-                    dialog.dispose();
-                } else {
-                    pane.setMessage("Konfirmasi pembayaran via " + metode
-                            + String.format(" (Rp%,d)?\n", totalBayar)
-                            + "Waktu konfirmasi tersisa: " + sisa[0] + " detik");
-                }
-            }
-        });
-
-        timer30.start();
-        dialog.setVisible(true);
-        timer30.stop();
-
-        Object pilihan = pane.getValue();
-        if ("Lanjut Pesan".equals(pilihan)) {
-            FrameDriver fd = new FrameDriver(restoran.getNama(), alamat, metode, totalBayar);
-            fd.setVisible(true);
-            this.dispose();
-        } else {
-            JOptionPane.showMessageDialog(this, "Pesanan dibatalkan.", "Dibatalkan", JOptionPane.INFORMATION_MESSAGE);
+        if ("QRIS".equals(metode)) {
+            tampilkanQR();
+            int lanjut = JOptionPane.showConfirmDialog(this,
+                    "Apakah pembayaran QRIS demo sudah diselesaikan?", "Verifikasi Pembayaran",
+                    JOptionPane.YES_NO_OPTION);
+            if (lanjut != JOptionPane.YES_OPTION) return;
         }
+        if ("GoPay".equals(metode) && AppData.getSaldo() < totalBayar) {
+            int topup = JOptionPane.showConfirmDialog(this,
+                    "Saldo GoPay tidak cukup. Top up sekarang?", "Saldo Tidak Cukup", JOptionPane.YES_NO_OPTION);
+            if (topup == JOptionPane.YES_OPTION) topUpGoPay();
+            if (AppData.getSaldo() < totalBayar) return;
+        }
+
+        if (!konfirmasiDenganTimer(metode, totalBayar)) {
+            JOptionPane.showMessageDialog(this, "Konfirmasi habis waktu atau dibatalkan. Pesanan belum diproses.",
+                    "Konfirmasi Gagal", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if ("GoPay".equals(metode) && !AppData.bayarGoPay(totalBayar)) {
+            JOptionPane.showMessageDialog(this, "Pembayaran GoPay gagal karena saldo tidak mencukupi.");
+            return;
+        }
+
+        StringBuilder rincian = new StringBuilder();
+        for (int i = 0; i < jumlahItem; i++) rincian.append("- ").append(keranjang[i].getRingkasan()).append("\n");
+        AppData.simpanRiwayat(restoran.getNama(), alamat, metode, totalBayar, rincian.toString(), "Diproses");
+        if ("GoPay".equals(metode)) {
+            JOptionPane.showMessageDialog(this, "Pembayaran berhasil. Sisa saldo GoPay: Rp" + String.format("%,d", AppData.getSaldo()));
+        }
+        FrameDriver fd = new FrameDriver(restoran.getNama(), alamat, metode, totalBayar);
+        fd.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btnSelesaiActionPerformed
 
     /**

@@ -3,8 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package view;
-import javax.swing.JCheckBox;
-import javax.swing.JOptionPane;
+import javax.swing.*;
 import model.*;
 /**
  *
@@ -52,10 +51,46 @@ public class FramePesan extends javax.swing.JFrame {
 
     txtAlamat.setText(alamatLama);
     muatMenuRestoran();
+    pasangMenuKeranjang();
     perbaruiTampilanKeranjang();
     }
     
     
+
+
+    private void pasangMenuKeranjang() {
+        JMenuBar bar = new JMenuBar();
+        JMenu menu = new JMenu("Keranjang");
+        JMenuItem lihat = new JMenuItem("Lihat Keranjang");
+        lihat.addActionListener(e -> JOptionPane.showMessageDialog(this,
+                jumlahItem == 0 ? "Keranjang masih kosong." : txtKeranjang.getText(), "Keranjang GoFood Mini", JOptionPane.INFORMATION_MESSAGE));
+        JMenuItem hapus = new JMenuItem("Hapus Item dari Keranjang");
+        hapus.addActionListener(e -> hapusItemKeranjang());
+        JMenuItem kosongkan = new JMenuItem("Kosongkan Keranjang");
+        kosongkan.addActionListener(e -> btnClearActionPerformed(null));
+        menu.add(lihat); menu.add(hapus); menu.add(kosongkan); bar.add(menu);
+        JMenu pesanan = new JMenu("Pesanan Saya");
+        JMenuItem riwayat = new JMenuItem("Riwayat Pesanan");
+        riwayat.addActionListener(e -> new FrameRiwayat().setVisible(true));
+        pesanan.add(riwayat); bar.add(pesanan);
+        setJMenuBar(bar);
+    }
+
+    private void hapusItemKeranjang() {
+        if (jumlahItem == 0) {
+            JOptionPane.showMessageDialog(this, "Keranjang masih kosong.");
+            return;
+        }
+        String[] opsi = new String[jumlahItem];
+        for (int i = 0; i < jumlahItem; i++) opsi[i] = (i + 1) + ". " + keranjang[i].getRingkasan();
+        String dipilih = (String) JOptionPane.showInputDialog(this, "Pilih item yang akan dihapus:",
+                "Hapus Item", JOptionPane.QUESTION_MESSAGE, null, opsi, opsi[0]);
+        if (dipilih == null) return;
+        int idx = Integer.parseInt(dipilih.substring(0, dipilih.indexOf('.'))) - 1;
+        for (int i = idx; i < jumlahItem - 1; i++) keranjang[i] = keranjang[i + 1];
+        keranjang[--jumlahItem] = null;
+        perbaruiTampilanKeranjang();
+    }
 
     private void muatMenuRestoran() {
         lblNamaResto.setText(restoran.getNama());
